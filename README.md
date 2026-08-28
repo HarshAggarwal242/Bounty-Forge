@@ -127,16 +127,40 @@ pnpm dev
 ### Contract Deployment (Testnet)
 
 ```bash
-# Generate a deployer identity
-soroban keys generate deployer
+# One-time testnet setup
+./scripts/setup-testnet.sh
 
-# Fund the deployer on testnet
-soroban network add testnet --rpc-url https://soroban-testnet.stellar.org
-soroban keys fund deployer --network testnet
+# Deploy both contracts and wire them together
+./scripts/deploy.sh --network testnet
 
-# Deploy contracts (scripts coming in Phase 5)
-./scripts/deploy.sh
+# Run a sample interaction
+./scripts/interact.sh --network testnet
 ```
+
+### Frontend Deployment (Vercel)
+
+1. Deploy contracts (above) and copy the contract IDs
+2. Create `frontend/.env.local` with the contract IDs (see `frontend/.env.example`)
+3. Push to GitHub — the `frontend-ci.yml` workflow runs lint/test/build
+4. Connect the repo to [Vercel](https://vercel.com) and deploy
+
+Required environment variables on Vercel:
+
+| Variable | Value |
+|----------|-------|
+| `NEXT_PUBLIC_SOROBAN_RPC_URL` | `https://soroban-testnet.stellar.org` |
+| `NEXT_PUBLIC_STELLAR_NETWORK` | `Test SDF Future Network ; October 2022` |
+| `NEXT_PUBLIC_NETWORK_NAME` | `Testnet` |
+| `NEXT_PUBLIC_BOUNTY_ESCROW_CONTRACT` | (from deploy.sh output) |
+| `NEXT_PUBLIC_REPUTATION_BADGE_CONTRACT` | (from deploy.sh output) |
+
+### CI/CD
+
+| Workflow | Trigger | What it does |
+|----------|---------|-------------|
+| `contracts-ci.yml` | Push/PR to `contracts/` | fmt, clippy, test, build WASM |
+| `frontend-ci.yml` | Push/PR to `frontend/` | lint, type-check, test, build |
+| `deploy.yml` | Manual dispatch or tag push | Deploy contracts to testnet |
 
 ---
 

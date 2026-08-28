@@ -1,0 +1,83 @@
+name: Deploy Contracts
+
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: "Target network"
+        required: true
+        default: "testnet"
+        type: choice
+        options:
+          - testnet
+  push:
+    tags:
+      - "v*"
+
+env:
+  SOROBAN_RPC_URL: https://soroban-testnet.stellar.org
+  SOROBAN_NETWORK_PASSPHRASE: "Test SDF Future Network ; October 2022"
+
+jobs:
+  deploy:
+    name: Deploy to Soroban Testnet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install soroban-cli
+        run: cargo install --locked soroban-cli
+
+      - name: Import deployer identity
+        run: |
+          echo "${{ secrets.DEPLOYER_SECRET_KEY }}" | soroban keys import --deployer
+        env:
+          DEPLOYER_SECRET_KEY: ${{ secrets.DEPLOYER_SECRET_KEY }}
+
+      - name: Fund deployer account
+        run: soroban keys fund --network testnet
+
+      - name: Deploy contracts
+        id: deploy
+        run: |
+          bash scripts/deploy.sh --network testnet 2>&1 | tee deploy-output.txt
+
+          # Extract contract IDs for the summary
+          REPUTATION_ID=$(grep "REPUTATION_BADGE_CONTRACT=" deploy-output.txt | cut -d= -f2)
+          ESCROW_ID=$(grep "BOUNTY_ESCROW_CONTRACT=" deploy-output.txt | cut -d= -f2)
+          DEPLOYER=$(grep "DEPLOYER=" deploy-output.txt | cut -d= -f2)
+
+          echo "reputation_id=$REPUTATION_ID" >> "$GITHUB_OUTPUT"
+          echo "escrow_id=$ESCROW_ID" >> "$GITHUB_OUTPUT"
+          echo "deployer=$DEPLOYER" >> "$GITHUB_OUTPUT"
+
+      - name: Upload deploy output
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-output
+          path: deploy-output.txt
+
+      - name: Workflow Summary
+        run: |
+          echo "## 🚀 Deployment Complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Contract | Address |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|----------|---------|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Reputation Badge | \`${{ steps.deploy.outputs.reputation_id }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Bounty Escrow | \`${{ steps.deploy.outputs.escrow_id }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Deployer:** \`${{ steps.deploy.outputs.deployer }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Network:** Stellar Testnet" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Frontend Environment Variables" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "NEXT_PUBLIC_SOROBAN_RPC_URL=https://soroban-testnet.stellar.org" >> "$GITHUB_STEP_SUMMARY"
+          echo "NEXT_PUBLIC_STELLAR_NETWORK=Test SDF Future Network ; October 2022" >> "$GITHUB_STEP_SUMMARY"
+          echo "NEXT_PUBLIC_NETWORK_NAME=Testnet" >> "$GITHUB_STEP_SUMMARY"
+          echo "NEXT_PUBLIC_BOUNTY_ESCROW_CONTRACT=${{ steps.deploy.outputs.escrow_id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "NEXT_PUBLIC_REPUTATION_BADGE_CONTRACT=${{ steps.deploy.outputs.reputation_id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
