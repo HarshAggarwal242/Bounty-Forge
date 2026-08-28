@@ -5,13 +5,14 @@ edition = "2021"
 description = "Soroban contract for creating and settling bounty escrows"
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
+reputation-badge = { path = "../reputation-badge" }
 
 [profile.release]
 opt-level = "z"
