@@ -90,7 +90,7 @@ The contract intentionally exposes no `transfer` or `burn` functions.
 | --------------------------- | ------------------- | ---------------------------------------- |
 | `initialize(admin)`         | —                   | Set admin (once only)                    |
 | `set_authorized_caller(..)` | Admin               | Authorize escrow contract as minter      |
-| `mint_badge(..)`            | Authorized caller   | Issue a soulbound badge                  |
+| `mint_bdg(..)`            | Authorized caller   | Issue a soulbound badge                  |
 | `get_badges(addr)`          | —                   | List all badges for an address           |
 | `badge_count(addr)`         | —                   | O(1) badge count for an address          |
 

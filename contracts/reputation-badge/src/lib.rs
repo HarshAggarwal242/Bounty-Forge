@@ -16,7 +16,7 @@ pub enum StorageKey {
     Initialized,
     /// The admin address set during initialization.
     Admin,
-    /// The address authorized to call `mint_badge` (the bounty-escrow contract).
+    /// The address authorized to call `mint_bdg` (the bounty-escrow contract).
     AuthorizedCaller,
     /// Maps `recipient Address` → `Vec<Badge>` of badges they hold.
     Badges(Address),
@@ -168,7 +168,7 @@ impl ReputationBadgeContract {
     /// # Errors
     /// * [`Error::NotInitialized`] if the contract is not initialized.
     /// * [`Error::NotAuthorizedCaller`] if `caller` is not authorized.
-    pub fn mint_badge(
+    pub fn mint_bdg(
         env: Env,
         caller: Address,
         recipient: Address,
@@ -316,7 +316,7 @@ mod tests {
         client.initialize(&admin);
         // Minting without authorized caller should fail.
         let recipient = Address::generate(&env);
-        let result = client.try_mint_badge(&admin, &recipient, &0, &symbol_short!("test"));
+        let result = client.try_mint_bdg(&admin, &recipient, &0, &symbol_short!("test"));
         assert_eq!(result, Err(soroban_sdk::Error::from(Error::NotAuthorizedCaller)));
     }
 
@@ -330,7 +330,7 @@ mod tests {
     }
 
     #[test]
-    fn mint_badge_success() {
+    fn mint_bdg_success() {
         let (env, client) = setup();
         let admin = Address::generate(&env);
         let escrow = Address::generate(&env);
@@ -339,7 +339,7 @@ mod tests {
         client.initialize(&admin);
         client.set_authorized_caller(&admin, &escrow);
 
-        let badge = client.mint_badge(&escrow, &recipient, &42, &symbol_short!("delivery"));
+        let badge = client.mint_bdg(&escrow, &recipient, &42, &symbol_short!("delivery"));
         assert_eq!(badge.id, 1);
         assert_eq!(badge.recipient, recipient);
         assert_eq!(badge.bounty_id, 42);
@@ -358,7 +358,7 @@ mod tests {
         client.initialize(&admin);
         client.set_authorized_caller(&admin, &escrow);
 
-        let result = client.try_mint_badge(&imposter, &recipient, &1, &symbol_short!("x"));
+        let result = client.try_mint_bdg(&imposter, &recipient, &1, &symbol_short!("x"));
         assert_eq!(result, Err(soroban_sdk::Error::from(Error::NotAuthorizedCaller)));
     }
 
@@ -387,8 +387,8 @@ mod tests {
         assert_eq!(client.badge_count(&recipient), 0);
         assert!(client.get_badges(&recipient).is_empty());
 
-        client.mint_badge(&escrow, &recipient, &10, &symbol_short!("code"));
-        client.mint_badge(&escrow, &recipient, &20, &symbol_short!("review"));
+        client.mint_bdg(&escrow, &recipient, &10, &symbol_short!("code"));
+        client.mint_bdg(&escrow, &recipient, &20, &symbol_short!("review"));
 
         assert_eq!(client.badge_count(&recipient), 2);
         assert_eq!(client.get_badges(&recipient).len(), 2);
@@ -405,9 +405,9 @@ mod tests {
         client.initialize(&admin);
         client.set_authorized_caller(&admin, &escrow);
 
-        client.mint_badge(&escrow, &alice, &1, &symbol_short!("a"));
-        client.mint_badge(&escrow, &bob, &2, &symbol_short!("b"));
-        client.mint_badge(&escrow, &alice, &3, &symbol_short!("c"));
+        client.mint_bdg(&escrow, &alice, &1, &symbol_short!("a"));
+        client.mint_bdg(&escrow, &bob, &2, &symbol_short!("b"));
+        client.mint_bdg(&escrow, &alice, &3, &symbol_short!("c"));
 
         assert_eq!(client.badge_count(&alice), 2);
         assert_eq!(client.badge_count(&bob), 1);
