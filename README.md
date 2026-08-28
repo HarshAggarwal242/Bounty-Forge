@@ -40,13 +40,14 @@ verifiable, portable reputation — all without a middleman.
    ┌──────────┴──────────┐  ┌──────────┴──────────┐
    │   Bounty Escrow      │  │  Reputation Badge   │
    │   Contract           │  │  Contract           │
-   │                      │  │                     │
-   │  • Create bounty     │  │  • Issue badge      │
-   │  • Accept & stake    │  │  • Transfer badge   │
-   │  • Submit work       │  │  • Query reputation │
-   │  • Approve / dispute │  │  • Revoke badge     │
-   │  • Release funds     │  │                     │
-   └──────────────────────┘  └─────────────────────┘
+   │                      │  │  (Soulbound)        │
+   │  • Create bounty     │  │  • Mint badge       │
+   │  • Accept & stake    │  │  • Query badges     │
+   │  • Submit work       │  │  • Badge count      │
+   │  • Approve / dispute │  │                     │
+   │  • Release funds     │  │  ✗ No transfer      │
+   └──────────────────────┘  │  ✗ No burn          │
+                             └─────────────────────┘
 ```
 
 ---
@@ -65,6 +66,33 @@ verifiable, portable reputation — all without a middleman.
 | Tooling            | Cargo workspace, pnpm               | Monorepo management                    |
 | CI/CD              | GitHub Actions (Phase 6)            | Automated tests & deploys              |
 | Docs               | Markdown (in `/docs`)               | Architecture & API documentation       |
+
+### Soulbound Badges
+
+Reputation badges are **non-transferable by design**. This is a deliberate
+architectural choice:
+
+- **Anti-Sybil** — Prevents users from buying or farming reputation.
+- **Accountability** — Reputation follows the actor, not a fungible token.
+- **Simplicity** — No transfer/burn logic means a smaller attack surface.
+
+The contract intentionally exposes no `transfer` or `burn` functions.
+
+---
+
+## Contract Reference
+
+> Full API docs will be generated in Phase 7. Below is a quick reference.
+
+### Reputation Badge Contract
+
+| Function                    | Auth Required       | Description                              |
+| --------------------------- | ------------------- | ---------------------------------------- |
+| `initialize(admin)`         | —                   | Set admin (once only)                    |
+| `set_authorized_caller(..)` | Admin               | Authorize escrow contract as minter      |
+| `mint_badge(..)`            | Authorized caller   | Issue a soulbound badge                  |
+| `get_badges(addr)`          | —                   | List all badges for an address           |
+| `badge_count(addr)`         | —                   | O(1) badge count for an address          |
 
 ---
 
