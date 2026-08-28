@@ -11,10 +11,37 @@ import {
 import * as Freighter from "@stellar/freighter-api";
 import { NETWORK } from "@/lib/contracts/config";
 
+/**
+ * Normalize Freighter's network identifier for comparison.
+ * Freighter may return the network name as "TESTNET", "testnet",
+ * or the full passphrase. We compare both the short name AND the
+ * passphrase (trimmed) against our config to be resilient.
+ */
+function isNetworkMatch(freighterNetwork: string, freighterPassphrase: string): boolean {
+  const shortName = freighterNetwork.trim().toLowerCase();
+  const configPassphrase = NETWORK.passphrase.trim();
+  const freighterPass = freighterPassphrase.trim();
+
+  // Check short name ("testnet" matches "Testnet")
+  if (shortName === "testnet" && NETWORK.name.trim().toLowerCase() === "testnet") {
+    return true;
+  }
+  // Check full passphrase
+  if (freighterPass && configPassphrase && freighterPass === configPassphrase) {
+    return true;
+  }
+  // Fallback: check if "testnet" appears in the passphrase
+  if (freighterPass.toLowerCase().includes("testnet") && configPassphrase.toLowerCase().includes("testnet")) {
+    return true;
+  }
+  return false;
+}
+
 interface WalletState {
   isConnected: boolean;
   address: string;
-  network: string;
+  network: string;          // short name from Freighter ("TESTNET", "PUBLIC", etc.)
+  networkPassphrase: string; // full passphrase for RPC calls
 }
 
 interface WalletCtx extends WalletState {
@@ -30,6 +57,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     isConnected: false,
     address: "",
     network: "",
+    networkPassphrase: "",
   });
 
   useEffect(() => {
@@ -38,8 +66,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         const connected = await Freighter.isConnected();
         if (connected.isConnected) {
           const { address } = await Freighter.getAddress();
-          const { networkPassphrase } = await Freighter.getNetwork();
-          setState({ isConnected: true, address, network: networkPassphrase });
+          const freighterNet = await Freighter.getNetwork();
+          setState({
+            isConnected: true,
+            address,
+            network: freighterNet.network,
+            networkPassphrase: freighterNet.networkPassphrase,
+          });
         }
       } catch {
         // Freighter not available.
@@ -50,18 +83,24 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const connect = useCallback(async () => {
     try {
       const { address } = await Freighter.requestAccess();
-      const { networkPassphrase } = await Freighter.getNetwork();
-      setState({ isConnected: true, address, network: networkPassphrase });
+      const freighterNet = await Freighter.getNetwork();
+      setState({
+        isConnected: true,
+        address,
+        network: freighterNet.network,
+        networkPassphrase: freighterNet.networkPassphrase,
+      });
     } catch (err) {
       console.error("Freighter connect failed:", err);
     }
   }, []);
 
   const disconnect = useCallback(() => {
-    setState({ isConnected: false, address: "", network: "" });
+    setState({ isConnected: false, address: "", network: "", networkPassphrase: "" });
   }, []);
 
-  const isWrongNetwork = state.isConnected && state.network !== NETWORK.passphrase;
+  const isWrongNetwork =
+    state.isConnected && !isNetworkMatch(state.network, state.networkPassphrase);
 
   return (
     <Ctx.Provider
