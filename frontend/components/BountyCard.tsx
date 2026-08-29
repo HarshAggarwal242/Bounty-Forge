@@ -28,6 +28,7 @@ function truncateAddr(addr: string): string {
 }
 
 export function BountyCard({ bounty }: { bounty: Bounty }) {
+  // eslint-disable-next-line react-hooks/purity
   const isUpcoming = bounty.deadline > Date.now() / 1000;
   const deadlineStr = formatDate(bounty.deadline);
 

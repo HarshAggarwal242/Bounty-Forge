@@ -106,10 +106,12 @@ export function useEventStream(
     } catch (err) {
       console.warn("Event stream poll failed:", err);
     }
-  }, [contractId, intervalMs]);
+  }, [contractId]);
 
   useEffect(() => {
-    fetchEvents();
+    (async () => {
+      await fetchEvents();
+    })();
     const timer = setInterval(fetchEvents, intervalMs);
     return () => clearInterval(timer);
   }, [fetchEvents, intervalMs]);

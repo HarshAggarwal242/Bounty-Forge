@@ -31,20 +31,23 @@ export default function BadgesPage() {
 
   const { latestEvent } = useEventStream(CONTRACTS.reputationBadge);
 
-  const fetchData = async () => {
-    setLoading(true);
-    const [badgesResult, countResult] = await Promise.all([
-      getBadges(address),
-      badgeCount(address),
-    ]);
-    if (badgesResult.ok) setBadges(badgesResult.data);
-    if (countResult.ok) setCount(countResult.data);
-    setLoading(false);
-  };
-
   useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      const [badgesResult, countResult] = await Promise.all([
+        getBadges(address),
+        badgeCount(address),
+      ]);
+      if (!cancelled) {
+        if (badgesResult.ok) setBadges(badgesResult.data);
+        if (countResult.ok) setCount(countResult.data);
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [address, latestEvent]);
 
   return (

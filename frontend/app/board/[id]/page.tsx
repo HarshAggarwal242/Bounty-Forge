@@ -73,8 +73,18 @@ export default function BountyDetailPage() {
   };
 
   useEffect(() => {
-    fetchBounty();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      const result = await getBounty(bountyId);
+      if (!cancelled) {
+        if (result.ok) setBounty(result.data);
+        else setError(result.error.humanMessage);
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [bountyId]);
 
   if (loading) return <SkeletonDetail />;

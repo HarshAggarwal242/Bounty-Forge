@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BountyCard,
   SkeletonCard,
@@ -20,24 +20,28 @@ export default function BoardPage() {
   // Event streaming — auto-refresh when new bounties appear.
   const { latestEvent } = useEventStream(CONTRACTS.bountyEscrow);
 
-  const fetchBounties = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    const result = await listBounties(
-      filter.status === "all" ? undefined : filter.status,
-    );
-    if (result.ok) {
-      setBounties(result.data);
-    } else {
-      setError(result.error.humanMessage);
-    }
-    setLoading(false);
-  }, [filter.status]);
-
   // Initial fetch + re-fetch on new events.
   useEffect(() => {
-    fetchBounties();
-  }, [fetchBounties, latestEvent]);
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      setError(null);
+      const result = await listBounties(
+        filter.status === "all" ? undefined : filter.status,
+      );
+      if (!cancelled) {
+        if (result.ok) {
+          setBounties(result.data);
+        } else {
+          setError(result.error.humanMessage);
+        }
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [filter.status, latestEvent]);
 
   return (
     <div>

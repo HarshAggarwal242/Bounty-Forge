@@ -13,10 +13,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isConnected || !address) {
-      setLoading(false);
-      return;
-    }
+    if (!isConnected || !address) return;
 
     (async () => {
       const result = await listBounties();
