@@ -29,7 +29,7 @@ const ERROR_MAP: Record<string, string> = {
  * transport-level errors (network, auth rejection, simulation failure).
  */
 export function parseContractError(err: unknown): ContractError {
-  const raw = String(err);
+  const raw = errorText(err);
 
   // Check for contract error codes first.
   for (const [code, message] of Object.entries(ERROR_MAP)) {
@@ -71,4 +71,22 @@ export function parseContractError(err: unknown): ContractError {
     message: raw,
     humanMessage: "An unexpected error occurred. Please try again.",
   };
+}
+
+/** Preserve useful details returned by Freighter and the Soroban RPC. */
+function errorText(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === "string") return err;
+  if (err && typeof err === "object") {
+    const message = "message" in err && typeof err.message === "string"
+      ? err.message
+      : undefined;
+    if (message) return message;
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return "Unknown structured error";
+    }
+  }
+  return String(err);
 }

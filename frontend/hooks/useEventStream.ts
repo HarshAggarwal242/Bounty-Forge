@@ -45,10 +45,13 @@ export function useEventStream(
       if (lastSeenLedger.current === 0) {
         try {
           const ledger = await server.getLatestLedger();
-          lastSeenLedger.current = ledger.sequence;
+          // Request the current ledger on the first poll. Starting from an
+          // arbitrary old ledger is invalid once the RPC prunes its history.
+          lastSeenLedger.current = Math.max(ledger.sequence - 1, 0);
         } catch {
-          // If we can't get the latest ledger, use a default.
-          lastSeenLedger.current = 1;
+          // Try again on the next interval instead of querying ledger 1,
+          // which public RPC servers no longer retain.
+          return;
         }
       }
 
@@ -104,6 +107,15 @@ export function useEventStream(
       );
       lastSeenLedger.current = maxLedger;
     } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const ledgerRange = message.match(
+        /startLedger must be within the ledger range:\s*\d+\s*-\s*(\d+)/,
+      );
+      if (ledgerRange?.[1]) {
+        // The RPC has pruned the cursor's ledger range. Resume at its newest
+        // retained ledger on the next poll rather than continually failing.
+        lastSeenLedger.current = Math.max(Number(ledgerRange[1]) - 1, 0);
+      }
       console.warn("Event stream poll failed:", err);
     }
   }, [contractId]);

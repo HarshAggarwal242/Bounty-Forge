@@ -23,8 +23,18 @@ export default function CreateBountyPage() {
       return;
     }
 
+    const rewardXlm = Number(reward);
+    if (!Number.isFinite(rewardXlm) || rewardXlm <= 0) {
+      addToast("error", "Enter a reward greater than zero.");
+      return;
+    }
+
     const deadlineTs = Math.floor(new Date(deadline).getTime() / 1000);
-    const rewardAmount = BigInt(Math.floor(parseFloat(reward) * 10_000_000));
+    if (!Number.isFinite(deadlineTs) || deadlineTs <= Math.floor(Date.now() / 1000)) {
+      addToast("error", "Choose a deadline in the future.");
+      return;
+    }
+    const rewardAmount = BigInt(Math.floor(rewardXlm * 10_000_000));
 
     const result = await createBounty(
       { signTransaction: signer.signTransaction, getAddress: signer.getAddress } as never,

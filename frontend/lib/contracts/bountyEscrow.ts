@@ -50,8 +50,11 @@ function toScVal(val: unknown): xdr.ScVal {
 }
 
 type Wallet = {
-  signTransaction: (txn: string, opts?: object) => Promise<string>;
-  getAddress: () => Promise<string>;
+  signTransaction: (
+    txn: string,
+    opts?: { networkPassphrase?: string; address?: string },
+  ) => Promise<{ signedTxXdr: string; signerAddress: string; error?: unknown }>;
+  getAddress: () => Promise<{ address: string }>;
 };
 
 async function executeTx(
@@ -63,14 +66,17 @@ async function executeTx(
   try {
     const server = getSorobanClient();
     const contract = new Contract(contractId);
-    const addr = await wallet.getAddress();
+    const { address: addr } = await wallet.getAddress();
+    const caller = new Address(addr);
 
     const account = await server.getAccount(addr);
     const tx = new TransactionBuilder(account, {
       fee: "100000",
       networkPassphrase: NETWORK.passphrase,
     })
-      .addOperation(contract.call(method, ...rawArgs.map(toScVal)))
+      // Every state-changing escrow method takes the signing account as its
+      // first contract argument (client, freelancer, caller, or arbitrator).
+      .addOperation(contract.call(method, caller.toScVal(), ...rawArgs.map(toScVal)))
       .setTimeout(300)
       .build();
 
@@ -79,12 +85,19 @@ async function executeTx(
       return { ok: false, error: parseContractError(simResult.error) };
     }
 
-    const signedTx = await wallet.signTransaction(tx.toXDR(), {
+    // Simulation supplies the Soroban resource fee, footprint, and auth
+    // entries. The original transaction cannot be submitted as-is.
+    const assembledTx = rpc.assembleTransaction(tx, simResult).build();
+    const signed = await wallet.signTransaction(assembledTx.toXDR(), {
       networkPassphrase: NETWORK.passphrase,
+      address: addr,
     });
+    if (signed.error || !signed.signedTxXdr) {
+      return { ok: false, error: parseContractError(signed.error ?? "Wallet did not return a signed transaction") };
+    }
 
     const result = await server.sendTransaction(
-      TransactionBuilder.fromXDR(signedTx, NETWORK.passphrase),
+      TransactionBuilder.fromXDR(signed.signedTxXdr, NETWORK.passphrase),
     );
 
     if ("error" in result) {
