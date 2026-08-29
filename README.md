@@ -1,5 +1,7 @@
 # ⛓️ ChainTrust
 
+CI/CD Batch passing - [![Frontend CI](https://github.com/HarshAggarwal242/Bounty-Forge/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/HarshAggarwal242/Bounty-Forge/actions/workflows/frontend-ci.yml)
+
 > On-chain escrow and soulbound reputation protocol built on Stellar/Soroban.
 
 [![Contracts CI](https://github.com/YOUR_ORG/chaintrust/actions/workflows/contracts-ci.yml/badge.svg)](https://github.com/YOUR_ORG/chaintrust/actions/workflows/contracts-ci.yml)
