@@ -4,27 +4,24 @@ CI/CD Batch passing - [![Frontend CI](https://github.com/HarshAggarwal242/Bounty
 
 > On-chain escrow and soulbound reputation protocol built on Stellar/Soroban.
 
-[![Contracts CI](https://github.com/YOUR_ORG/chaintrust/actions/workflows/contracts-ci.yml/badge.svg)](https://github.com/YOUR_ORG/chaintrust/actions/workflows/contracts-ci.yml)
-[![Frontend CI](https://github.com/YOUR_ORG/chaintrust/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/YOUR_ORG/chaintrust/actions/workflows/frontend-ci.yml)
-
-**Live Demo:** [chaintrust.vercel.app](https://chaintrust.vercel.app) · **Demo Video:** [Watch on YouTube](https://youtube.com/watch?v=DEMO_VIDEO_ID)
-
 ---
+## SUBMISSION CHECKLIST
 
-## Table of Contents
+## 🌐 Public GitHub Repository — https://github.com/HarshAggarwal242/Bounty-Forge/
 
-- [Problem](#problem)
-- [Solution](#solution)
-- [Architecture](#architecture)
-- [Why Soulbound Badges?](#why-soulbound-badges)
-- [Contract Reference](#contract-reference)
-- [Local Development](#local-development)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Sample Transaction](#sample-transaction)
-- [Screenshots](#screenshots)
-- [Future Improvements](#future-improvements)
-- [License](#license)
+## 🚀 Live Demo - https://bounty-forge.vercel.app/
+
+## 🔗 Contract Deployment Address -
+NEXT_PUBLIC_BOUNTY_ESCROW_CONTRACT=CBABKDMQZPFWJPGE6RYIUXBWRPD3GWUK7DLQQKFFIF5V4HTMVJ7NO3ZQ
+NEXT_PUBLIC_REPUTATION_BADGE_CONTRACT=CCTNMCFHZOMKHVZAXJMNKZLQDRPV7XIS7PSCSXMMYURPE6CORDZNS37S
+
+## 🧾 Transaction Hash — 4e5665496f8f9d494af800ba1a181232a74b92ed80b8f498a4b36844131d5e7a
+
+## 📱 Mobile Responsive UI Screenshot — <img width="1222" height="822" alt="Screenshot 2026-08-29 190905" src="https://github.com/user-attachments/assets/5aee9104-5e41-481a-89a7-1fc94ff48846" />
+
+## 🧪 Test Output — <img width="1920" height="1080" alt="Screenshot (430)" src="https://github.com/user-attachments/assets/237bea5a-d0d3-41b0-b04c-d56e1fa84b4b" />
+
+## 🎥 Demo Video — 
 
 ---
 
