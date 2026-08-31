@@ -21,7 +21,7 @@ NEXT_PUBLIC_REPUTATION_BADGE_CONTRACT=CCTNMCFHZOMKHVZAXJMNKZLQDRPV7XIS7PSCSXMMYU
 
 ## 🧪 Test Output — <img width="1920" height="1080" alt="Screenshot (430)" src="https://github.com/user-attachments/assets/237bea5a-d0d3-41b0-b04c-d56e1fa84b4b" />
 
-## 🎥 Demo Video — 
+## 🎥 Demo Video — https://youtu.be/HYloloBFoc0
 
 ---
 
